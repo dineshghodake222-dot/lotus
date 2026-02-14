@@ -549,73 +549,91 @@ fun ExpandedPlayer(
 
 
                     Row {
-                        IconButton(
-                            onClick = {
-                                showSleepTimerSheet = true
-                            }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Timer,
-                                contentDescription = context.resources.getString(R.string.set_sleep_timer),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        AnimatedVisibility(
-                            visible = playbackState.playbackMode != PlaybackMode.Shuffle,
-                            enter = expandHorizontally(),
-                            exit = shrinkHorizontally()
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(24.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f))
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             IconButton(
                                 onClick = {
-                                    if (playbackState.playbackMode != PlaybackMode.Shuffle) {
-                                        showQueue = true
-                                    }
+                                    showSleepTimerSheet = true
                                 }
                             ) {
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.QueueMusic,
-                                    contentDescription = context.resources.getString(R.string.show_queue),
+                                    imageVector = Icons.Rounded.Timer,
+                                    contentDescription = context.resources.getString(R.string.set_sleep_timer),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+
+                            AnimatedVisibility(
+                                visible = playbackState.playbackMode != PlaybackMode.Shuffle,
+                                enter = expandHorizontally(),
+                                exit = shrinkHorizontally()
+                            ) {
+                                IconButton(
+                                    onClick = {
+                                        if (playbackState.playbackMode != PlaybackMode.Shuffle) {
+                                            showQueue = true
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Rounded.QueueMusic,
+                                        contentDescription = context.resources.getString(R.string.show_queue),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+
+                            IconButton(
+                                onClick = {
+                                    onLyricsSheetExpandedChange(true)
+                                    onLyricsClick()
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Lyrics,
+                                    contentDescription = context.resources.getString(R.string.show_lyrics),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
 
-                        IconButton(
-                            onClick = {
-                                onLyricsSheetExpandedChange(true)
-                                onLyricsClick()
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(24.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f))
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            IconButton(
+                                onClick = onPlaybackModeClick
+                            ) {
+                                Icon(
+                                    imageVector = when (playbackMode) {
+                                        PlaybackMode.Repeat -> Icons.Rounded.Repeat
+                                        PlaybackMode.RepeatOne -> Icons.Rounded.RepeatOne
+                                        PlaybackMode.Shuffle -> Icons.Rounded.Shuffle
+                                    },
+                                    contentDescription = context.resources.getString(R.string.playback_mode_toggle),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Lyrics,
-                                contentDescription = context.resources.getString(R.string.show_lyrics),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+
+                            TrackMenuButton(
+                                onPlayNextClick = onPlayNextClick,
+                                onAddToQueueClick = onAddToQueueClick,
+                                onAddToPlaylistClick = onAddToPlaylistClick,
+                                onViewTrackInfoClick = onViewTrackInfoClick,
+                                onGoToAlbumClick = onGoToAlbumClick,
+                                onGoToArtistClick = onGoToArtistClick
                             )
                         }
-
-                        IconButton(
-                            onClick = onPlaybackModeClick
-                        ) {
-                            Icon(
-                                imageVector = when (playbackMode) {
-                                    PlaybackMode.Repeat -> Icons.Rounded.Repeat
-                                    PlaybackMode.RepeatOne -> Icons.Rounded.RepeatOne
-                                    PlaybackMode.Shuffle -> Icons.Rounded.Shuffle
-                                },
-                                contentDescription = context.resources.getString(R.string.playback_mode_toggle),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        TrackMenuButton(
-                            onPlayNextClick = onPlayNextClick,
-                            onAddToQueueClick = onAddToQueueClick,
-                            onAddToPlaylistClick = onAddToPlaylistClick,
-                            onViewTrackInfoClick = onViewTrackInfoClick,
-                            onGoToAlbumClick = onGoToAlbumClick,
-                            onGoToArtistClick = onGoToArtistClick
-                        )
                     }
                 }
 
@@ -639,12 +657,12 @@ fun ExpandedPlayer(
                             uri = track.coverArtUri,
                             onCoverArtLoaded = onCoverArtLoaded,
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(ShapeDefaults.Large)
+                                .fillMaxWidth(0.9f)
+                                .clip(RoundedCornerShape(32.dp))
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(28.dp))
+                    Spacer(modifier = Modifier.height(40.dp))
 
                     AnimatedContent(
                         targetState = currentTrack,
@@ -662,24 +680,27 @@ fun ExpandedPlayer(
                             Text(
                                 text = track.title
                                     ?: context.resources.getString(R.string.unknown_title),
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.headlineLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.basicMarquee()
                             )
+
+                            Spacer(modifier = Modifier.height(8.dp))
 
                             Text(
                                 text = track.artist
                                     ?: context.resources.getString(R.string.unknown_artist),
                                 style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.Normal,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                 modifier = Modifier.basicMarquee()
                             )
                         }
 
                     }
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(32.dp))
 
                     PlaybackControl(
                         playbackStateFlow = playbackStateFlow,
@@ -688,6 +709,10 @@ fun ExpandedPlayer(
                         onSeekTo = onSeekTo,
                         onSeekToNextClick = onSeekToNextClick,
                         onSeekToPreviousClick = onSeekToPreviousClick,
+                        waveHeight = 10.dp,
+                        waveWidth = 8.dp,
+                        strokeWidth = 5.dp,
+                        handleSize = 24.dp,
                         modifier = Modifier
                             .fillMaxWidth()
                     )
@@ -747,73 +772,91 @@ fun ExpandedPlayer(
 
 
                             Row {
-                                IconButton(
-                                    onClick = {
-                                        showSleepTimerSheet = true
-                                    }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Timer,
-                                        contentDescription = context.resources.getString(R.string.set_sleep_timer),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-
-                                AnimatedVisibility(
-                                    visible = playbackState.playbackMode != PlaybackMode.Shuffle,
-                                    enter = expandHorizontally(),
-                                    exit = shrinkHorizontally()
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(24.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f))
+                                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     IconButton(
                                         onClick = {
-                                            if (playbackState.playbackMode != PlaybackMode.Shuffle) {
-                                                showQueue = true
-                                            }
+                                            showSleepTimerSheet = true
                                         }
                                     ) {
                                         Icon(
-                                            imageVector = Icons.AutoMirrored.Rounded.QueueMusic,
-                                            contentDescription = context.resources.getString(R.string.show_queue),
+                                            imageVector = Icons.Rounded.Timer,
+                                            contentDescription = context.resources.getString(R.string.set_sleep_timer),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+
+                                    AnimatedVisibility(
+                                        visible = playbackState.playbackMode != PlaybackMode.Shuffle,
+                                        enter = expandHorizontally(),
+                                        exit = shrinkHorizontally()
+                                    ) {
+                                        IconButton(
+                                            onClick = {
+                                                if (playbackState.playbackMode != PlaybackMode.Shuffle) {
+                                                    showQueue = true
+                                                }
+                                            }
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Rounded.QueueMusic,
+                                                contentDescription = context.resources.getString(R.string.show_queue),
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+
+                                    IconButton(
+                                        onClick = {
+                                            onLyricsSheetExpandedChange(true)
+                                            onLyricsClick()
+                                        }
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Lyrics,
+                                            contentDescription = context.resources.getString(R.string.show_lyrics),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
 
-                                IconButton(
-                                    onClick = {
-                                        onLyricsSheetExpandedChange(true)
-                                        onLyricsClick()
+                                Spacer(modifier = Modifier.width(8.dp))
+
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(24.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f))
+                                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    IconButton(
+                                        onClick = onPlaybackModeClick
+                                    ) {
+                                        Icon(
+                                            imageVector = when (playbackMode) {
+                                                PlaybackMode.Repeat -> Icons.Rounded.Repeat
+                                                PlaybackMode.RepeatOne -> Icons.Rounded.RepeatOne
+                                                PlaybackMode.Shuffle -> Icons.Rounded.Shuffle
+                                            },
+                                            contentDescription = context.resources.getString(R.string.playback_mode_toggle),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Lyrics,
-                                        contentDescription = context.resources.getString(R.string.show_lyrics),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+
+                                    TrackMenuButton(
+                                        onPlayNextClick = onPlayNextClick,
+                                        onAddToQueueClick = onAddToQueueClick,
+                                        onAddToPlaylistClick = onAddToPlaylistClick,
+                                        onViewTrackInfoClick = onViewTrackInfoClick,
+                                        onGoToAlbumClick = onGoToAlbumClick,
+                                        onGoToArtistClick = onGoToArtistClick
                                     )
                                 }
-
-                                IconButton(
-                                    onClick = onPlaybackModeClick
-                                ) {
-                                    Icon(
-                                        imageVector = when (playbackMode) {
-                                            PlaybackMode.Repeat -> Icons.Rounded.Repeat
-                                            PlaybackMode.RepeatOne -> Icons.Rounded.RepeatOne
-                                            PlaybackMode.Shuffle -> Icons.Rounded.Shuffle
-                                        },
-                                        contentDescription = context.resources.getString(R.string.playback_mode_toggle),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-
-                                TrackMenuButton(
-                                    onPlayNextClick = onPlayNextClick,
-                                    onAddToQueueClick = onAddToQueueClick,
-                                    onAddToPlaylistClick = onAddToPlaylistClick,
-                                    onViewTrackInfoClick = onViewTrackInfoClick,
-                                    onGoToAlbumClick = onGoToAlbumClick,
-                                    onGoToArtistClick = onGoToArtistClick
-                                )
                             }
                         }
 
@@ -857,7 +900,7 @@ fun ExpandedPlayer(
 
                             }
 
-                            Spacer(modifier = Modifier.height(20.dp))
+                            Spacer(modifier = Modifier.height(32.dp))
 
                             PlaybackControl(
                                 playbackStateFlow = playbackStateFlow,
@@ -866,6 +909,10 @@ fun ExpandedPlayer(
                                 onSeekTo = onSeekTo,
                                 onSeekToNextClick = onSeekToNextClick,
                                 onSeekToPreviousClick = onSeekToPreviousClick,
+                                waveHeight = 10.dp,
+                                waveWidth = 8.dp,
+                                strokeWidth = 5.dp,
+                                handleSize = 24.dp,
                                 modifier = Modifier
                                     .fillMaxWidth()
                             )
@@ -947,6 +994,10 @@ fun PlaybackControl(
     onSeekTo: (Long) -> Unit,
     onSeekToNextClick: () -> Unit,
     onSeekToPreviousClick: () -> Unit,
+    waveHeight: Dp = 10.dp,
+    waveWidth: Dp = 8.dp,
+    strokeWidth: Dp = 5.dp,
+    handleSize: Dp = 24.dp,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -977,27 +1028,31 @@ fun PlaybackControl(
                 onSeekTo(it)
             },
             isPlaying = isPlaying,
+            waveHeight = waveHeight,
+            waveWidth = waveWidth,
+            strokeWidth = strokeWidth,
+            handleSize = handleSize,
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             val layoutDirection = LocalLayoutDirection.current
             val isRtl = layoutDirection == LayoutDirection.Rtl
             IconButton(
                 onClick = onSeekToPreviousClick,
-                modifier = Modifier.size(48.dp)
+                modifier = Modifier.size(56.dp)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.SkipPrevious,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(40.dp)
                         .graphicsLayer {
                             if (isRtl) {
                                 rotationY = 180f
@@ -1009,25 +1064,25 @@ fun PlaybackControl(
             if (isPlaying) {
                 IconButton(
                     onClick = onPauseClick,
-                    modifier = Modifier.size(60.dp)
+                    modifier = Modifier.size(80.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Pause,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(48.dp)
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(64.dp)
                     )
                 }
             } else {
                 IconButton(
                     onClick = onPlayClick,
-                    modifier = Modifier.size(60.dp)
+                    modifier = Modifier.size(80.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.PlayArrow,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(48.dp)
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(64.dp)
 
                     )
                 }
@@ -1035,14 +1090,14 @@ fun PlaybackControl(
 
             IconButton(
                 onClick = onSeekToNextClick,
-                modifier = Modifier.size(48.dp)
+                modifier = Modifier.size(56.dp)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.SkipNext,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(40.dp)
                         .graphicsLayer {
                             if (isRtl) {
                                 rotationY = 180f
